@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>滑动切换的注册登录页面</title>
+    <style>
+        /* 原有的CSS样式保持不变 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(200deg, #d8edd8, #b2d8b2);
+            font-family: Arial, sans-serif;
+        }
+        
+        .container {
+            position: relative;
+            width: 850px;
+            height: 500px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .form-box {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            transition: transform 0.6s ease-in-out;
+            z-index: 2;
+        }
+        
+        .register-box, .login-box {
+            width: 100%;
+            padding: 0 50px;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        h1 {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #5a8d5a;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 12px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            border-color: #5a8d5a;
+            box-shadow: 0 0 5px rgba(90, 141, 90, 0.3);
+        }
+        
+        .form-box button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #5a8d5a, #7aaf7a);
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .form-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .con-box {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0 40px;
+            text-align: center;
+            color: #fff;
+            z-index: 1;
+        }
+        
+        .con-box.left {
+            left: 0;
+            background: linear-gradient(135deg, #5a8d5a, #7aaf7a);
+        }
+        
+        .con-box.right {
+            right: 0;
+            background: linear-gradient(135deg, #7aaf7a, #5a8d5a);
+        }
+        
+        .con-box h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        
+        .con-box span {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+        
+        .con-box p {
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        
+        .logo {
+            width: 150px;
+            height: 150px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .logo span {
+            color: #5a8d5a;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .con-box button {
+            width: 150px;
+            background: transparent;
+            border: 2px solid #fff;
+            padding: 10px;
+            border-radius: 5px;
+            color: #fff;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .con-box button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 添加消息样式 */
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-box">
+            <!--注册-->
+            <div class="register-box">
+                <h1>注册</h1>
+                <form id="registerForm" method="POST" action="./register.php">
+                    <input type="text" name="username" placeholder="用户名" required>
+                    <input type="email" name="email" placeholder="邮箱" required>
+                    <input type="password" name="password" placeholder="密码" required>
+                    <input type="password" name="confirm_password" placeholder="确认密码" required>
+                    <button type="submit">注册</button>
+                </form>
+                <div id="registerMessage" class="message"></div>
+            </div>
+
+            <!--登录-->
+            <div class="login-box hidden">
+                <h1>登录</h1>
+                <form id="loginForm" method="POST" action="./login.php">
+                    <input type="text" name="username" placeholder="用户名" required>
+                    <input type="password" name="password" placeholder="密码" required>
+                    <button type="submit">登录</button>
+                </form>
+                <div id="loginMessage" class="message"></div>
+            </div>
+        </div>
+        <div class="con-box left">
+            <h2>欢迎来到<span>心语宝阁</span></h2>
+            <p>你的心声由我来<span>听</span></p>
+            <div class="logo">
+                <span>心语宝阁</span>
+            </div>
+            <p>已有帐号</p>
+            <button id="login">去登录</button>
+        </div>
+        <div class="con-box right">
+            <h2>欢迎来到<span>心语宝阁</span></h2>
+            <p>你的心声由我来<span>听</span></p>
+            <div class="logo">
+                <span>心语宝阁</span>
+            </div>
+            <p>没有帐号？</p>
+            <button id="register">去注册</button>
+        </div>
+    </div>
+    <script>
+// 最简单的URL参数获取方法
+function getParameterByName(name) {
+    name = name.replace(/[\[\]]/g, '\\$&');
+    var regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)'),
+        results = regex.exec(window.location.search);
+    if (!results) return null;
+    if (!results[2]) return '';
+    return decodeURIComponent(results[2].replace(/\+/g, ' '));
+}
+
+// 检查URL参数显示退出成功消息
+var logout = getParameterByName('logout');
+var user = getParameterByName('user');
+
+if (logout === 'success' && user) {
+    var successDiv = document.createElement('div');
+    successDiv.className = 'success-message';
+    successDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #d4edda;
+        color: #155724;
+        padding: 15px 30px;
+        border-radius: 8px;
+        border: 1px solid #c3e6cb;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+    `;
+    successDiv.innerHTML = '✅ 用户 <strong>' + user + '</strong> 已成功退出登录！';
+    
+    // 插入到body中
+    document.body.appendChild(successDiv);
+    
+    // 可选：5秒后自动消失
+    setTimeout(function() {
+        successDiv.style.opacity = '0';
+        setTimeout(function() {
+            successDiv.remove();
+        }, 500);
+    }, 5000);
+}
+</script>
+    
+    <script>
+        // 获取元素
+        const loginBtn = document.getElementById('login');
+        const registerBtn = document.getElementById('register');
+        const formBox = document.querySelector('.form-box');
+        const registerBox = document.querySelector('.register-box');
+        const loginBox = document.querySelector('.login-box');
+        const leftBox = document.querySelector('.con-box.left');
+        const rightBox = document.querySelector('.con-box.right');
+        
+        // 去注册按钮点击事件
+        registerBtn.addEventListener('click', function() {
+            formBox.style.transform = 'translateX(100%)';
+            loginBox.classList.add('hidden');
+            registerBox.classList.remove('hidden');
+            leftBox.style.opacity = '0.5';
+            rightBox.style.opacity = '1';
+        });
+        
+        // 去登录按钮点击事件
+        loginBtn.addEventListener('click', function() {
+            formBox.style.transform = 'translateX(0%)';
+            registerBox.classList.add('hidden');
+            loginBox.classList.remove('hidden');
+            leftBox.style.opacity = '1';
+            rightBox.style.opacity = '0.5';
+        });
+        
+        // 初始状态：显示注册页面
+        loginBox.classList.add('hidden');
+        registerBox.classList.remove('hidden');
+        rightBox.style.opacity = '0.5';
+
+        // 显示URL中的消息（用于传统表单提交后显示结果）
+        const urlParams = new URLSearchParams(window.location.search);
+        const registerError = urlParams.get('register_error');
+        const registerSuccess = urlParams.get('register_success');
+        const loginError = urlParams.get('login_error');
+
+        if (registerError) {
+            document.getElementById('registerMessage').textContent = registerError;
+            document.getElementById('registerMessage').className = 'message error';
+            // 自动切换到注册页面显示错误
+            registerBtn.click();
+        }
+
+        if (registerSuccess) {
+            document.getElementById('registerMessage').textContent = registerSuccess;
+            document.getElementById('registerMessage').className = 'message success';
+            // 自动切换到注册页面显示成功消息
+            registerBtn.click();
+        }
+
+        if (loginError) {
+            document.getElementById('loginMessage').textContent = loginError;
+            document.getElementById('loginMessage').className = 'message error';
+            // 自动切换到登录页面显示错误
+            loginBtn.click();
+        }
+
+        // ==================== 页面访问控制 ====================
+        // 初始化访问权限
+        sessionStorage.setItem('allowedPages', JSON.stringify(['login.html']));
+        
+        // 登录成功后授予访问权限
+        document.getElementById('loginForm').addEventListener('submit', function() {
+            // 授予访问show.php的权限
+            const allowedPages = JSON.parse(sessionStorage.getItem('allowedPages') || '[]');
+            if (!allowedPages.includes('show.php')) {
+                allowedPages.push('show.php');
+                sessionStorage.setItem('allowedPages', JSON.stringify(allowedPages));
+            }
+        });
+        
+        // 注册成功后授予访问权限
+        document.getElementById('registerForm').addEventListener('submit', function() {
+            // 授予访问show.php的权限
+            const allowedPages = JSON.parse(sessionStorage.getItem('allowedPages') || '[]');
+            if (!allowedPages.includes('show.php')) {
+                allowedPages.push('show.php');
+                sessionStorage.setItem('allowedPages', JSON.stringify(allowedPages));
+            }
+        });
+    </script>
+</body>
+</html>
