@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地完整音效版-烟花咻声升空+嘭声爆炸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Consolas", "微软雅黑", sans-serif;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background-color: #1e1e1e;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 新增：音效开关按钮样式 */
+        #soundToggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #soundToggle.muted {
+            background-color: #f44336;
+        }
+
+        /* 祝福卡片样式 */
+        .blessing-card {
+            position: absolute;
+            background-color: #e1e1e1;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 16px;
+            width: 280px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            cursor: move;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-btn {
+            width: 20px;
+            height: 20px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-content {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #222;
+            word-break: break-word;
+        }
+
+        /* 卡片颜色主题 */
+        .card-purple { background-color: #e8e4ff; border-color: #9c27b0; }
+        .card-green { background-color: #e8f5e9; border-color: #4caf50; }
+        .card-orange { background-color: #fff3e0; border-color: #ff9800; }
+        .card-red { background-color: #ffebee; border-color: #f44336; }
+        .card-blue { background-color: #e3f2fd; border-color: #2196f3; }
+        .card-yellow { background-color: #fffde7; border-color: #ffeb3b; }
+
+        /* 烟花画布 */
+        #fireworkCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworkCanvas"></canvas>
+    <div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 18px; z-index: 999; pointer-events: none; text-shadow: 0 0 10px #fff;" id="soundTip">
+        点击页面任意位置，解锁烟花音效 ✨
+    </div>
+
+    <!-- 新增：音效开关按钮 -->
+    <button id="soundToggle">🔊 音效开启</button>
+
+    <script>
+        // ========== 新增：音效开关核心逻辑 ==========
+        let soundEnabled = localStorage.getItem('soundEnabled') === 'false' ? false : true;
+        const soundToggle = document.getElementById('soundToggle');
+        updateSoundToggle();
+
+        function updateSoundToggle() {
+            if (soundEnabled) {
+                soundToggle.textContent = '🔊 音效开启';
+                soundToggle.classList.remove('muted');
+            } else {
+                soundToggle.textContent = '🔇 音效关闭';
+                soundToggle.classList.add('muted');
+            }
+            localStorage.setItem('soundEnabled', soundEnabled);
+        }
+
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            updateSoundToggle();
+        });
+
+        // ========== 本地音效核心配置（已适配你的两个MP3文件）==========
+        const whooshAudio = new Audio('14 Fireworks_ Single Whoosh By And Blast Overhead Fireworks.mp3');
+        const boomAudio = new Audio('06 Cherry Bomb Loud Blast, Explosion Fireworks.mp3');
+        whooshAudio.volume = 0.5;
+        boomAudio.volume = 0.6;
+
+        // 点击解锁音效（浏览器强制要求，仅触发一次）
+        document.addEventListener('click', () => {
+            document.getElementById('soundTip')?.remove();
+            const unlockAudio = new Audio();
+            unlockAudio.volume = 0;
+            unlockAudio.play().then(() => unlockAudio.pause());
+        }, { once: true });
+
+        // 播放升空咻声（新增开关判断）
+        function playWhoosh() {
+            if (!soundEnabled || whooshAudio.readyState < 2) return;
+            whooshAudio.currentTime = 0;
+            whooshAudio.play().catch(err => console.log("升空音效播放失败：", err));
+        }
+
+        // 播放爆炸嘭声（新增开关判断）
+        function playBoom() {
+            if (!soundEnabled || boomAudio.readyState < 2) return;
+            boomAudio.currentTime = 0;
+            boomAudio.play().catch(err => console.log("爆炸音效播放失败：", err));
+        }
+
+        // ========== 祝福卡片逻辑 ==========
+        const blessingTexts = [
+            "马年快乐，万事顺遂",
+            "烟火向星辰，所愿皆成真",
+            "愿马年，胜旧年，长安常安",
+            "马年的美好在于有你相伴",
+            "2026，纵马奔赴新山海",
+            "跨年不是终点，是新美好的开端",
+            "马年行运，好运连连",
+            "马上有福，马上有钱",
+            "策马扬鞭，奔赴新程",
+            "龙马精神，岁岁安康",
+            "你才是我最想要的马年限定",
+            "愿你，马年有新愿，旧愿皆已偿",
+            "与旧事归于尽，新年依旧迎花开",
+            "除夕团圆，马年安康",
+            "愿马年，无灾无难，有趣有盼"
+        ];
+
+        const cardThemes = ["card-purple", "card-green", "card-orange", "card-red", "card-blue", "card-yellow"];
+
+        function createBlessingCard() {
+            const card = document.createElement("div");
+            card.className = `blessing-card ${cardThemes[Math.floor(Math.random() * cardThemes.length)]}`;
+            const maxX = window.innerWidth - 300;
+            const maxY = window.innerHeight - 180;
+            card.style.left = `${Math.random() * maxX}px`;
+            card.style.top = `${Math.random() * maxY}px`;
+            card.style.transform = `rotate(${Math.random() * 8 - 4}deg)`;
+
+            card.innerHTML = `
+                <div class="card-header">
+                    <span>马年快乐</span>
+                    <button class="close-btn">×</button>
+                </div>
+                <div class="card-content">
+                    ${blessingTexts[Math.floor(Math.random() * blessingTexts.length)]}
+                </div>
+            `;
+
+            card.querySelector(".close-btn").addEventListener("click", () => {
+                card.style.opacity = "0";
+                setTimeout(() => card.remove(), 300);
+            });
+
+            let isDragging = false;
+            let startX, startY, initialX, initialY;
+            card.addEventListener("mousedown", (e) => {
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                initialX = card.offsetLeft;
+                initialY = card.offsetTop;
+                card.style.zIndex = "100";
+            });
+            document.addEventListener("mousemove", (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                card.style.left = `${initialX + dx}px`;
+                card.style.top = `${initialY + dy}px`;
+            });
+            document.addEventListener("mouseup", () => {
+                isDragging = false;
+                card.style.zIndex = "10";
+            });
+
+            document.body.appendChild(card);
+        }
+
+        // ========== 烟花动画核心逻辑 ==========
+        const canvas = document.getElementById('fireworkCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let fireworks = [];
+        let particles = [];
+
+        const fireworkColors = [
+            {r:255, g:200, b:0},
+            {r:255, g:100, b:100},
+            {r:100, g:100, b:255},
+            {r:150, g:50, b:255},
+            {r:255, g:255, b:255}
+        ];
+
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * canvas.height * 0.7;
+            fireworks.push({
+                x: x,
+                y: canvas.height,
+                targetY: y,
+                color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)],
+                speed: Math.random() * 4 + 3,
+                opacity: 1
+            });
+            playWhoosh();
+        }
+
+        function explodeFirework(firework) {
+            playBoom();
+            const particleCount = 180 + Math.floor(Math.random() * 70);
+            for (let i = 0; i < particleCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6 + 2;
+                particles.push({
+                    x: firework.x,
+                    y: firework.targetY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: firework.color,
+                    size: Math.random() * 4 + 1,
+                    opacity: 1,
+                    gravity: 0.06
+                });
+            }
+        }
+
+        function render() {
+            ctx.fillStyle = 'rgba(30, 30, 30, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const f = fireworks[i];
+                f.y -= f.speed;
+                f.opacity -= 0.015;
+                if (f.y <= f.targetY) {
+                    explodeFirework(f);
+                    fireworks.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${f.color.r}, ${f.color.g}, ${f.color.b}, ${f.opacity})`;
+                ctx.fill();
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.opacity -= 0.008;
+                p.size *= 0.995;
+                if (p.opacity <= 0 || p.size <= 0.2) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${p.opacity})`;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(render);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        render();
+        setInterval(createFirework, 1200);
+        setInterval(createBlessingCard, 300);
+        for (let i = 0; i < 20; i++) createBlessingCard();
+        for (let i = 0; i < 4; i++) setTimeout(createFirework, i * 400);
+    </script>
+</body>
+</html>
